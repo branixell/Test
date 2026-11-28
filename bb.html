@@ -1,0 +1,233 @@
+const MALADIES = [
+  {
+    id: 1,
+    titre: "PALUDISME ( MALARIA )",
+    definition: "C'est une infection grave mais courante qui touche les globules rouges et provoque souvent de la fièvre, des frissons, des maux de tête et des courbatures.",
+    origine: "Il vient de parasites microscopiques (les Plasmodium) transmis par la piqûre de moustiques femelles infectés (les anophèles), très présents dans les zones tropicales.",
+    priseEnCharge: "On peut en guérir grâce à un traitement antipaludéen adapté prescrit après un test médical. Cependant, des récidives ou rechutes restent possibles si l'on est piqué à nouveau ou si le traitement n'est pas bien suivi."
+  },
+  {
+    id: 2,
+    titre: "FIÈVRE TYPHOÏDE",
+    definition: "C'est une infection bactérienne générale qui entraîne une fièvre qui monte progressivement, une grande fatigue, des maux de ventre, des maux de tête et parfois des troubles digestifs.",
+    origine: "Elle vient de la bactérie Salmonella Typhi, transmise principalement par de l'eau ou des aliments souillés par des matières fécales, souvent liée à l'hygiène de l'eau et des mains.",
+    priseEnCharge: "Elle se guérit avec des antibiotiques adaptés prescrits par un médecin, accompagnés d'une bonne hydratation et d'une bonne hygiène pour éviter de la recontracter."
+  },
+  {
+    id: 3,
+    titre: "GRIPPE SAISONNIÈRE ( INFLUENZA )",
+    definition: "C'est une infection respiratoire aiguë et contagieuse qui arrive brusquement, avec de la fièvre, de la toux, des courbatures, un mal de gorge et un fort épuisement.",
+    origine: "Elle vient des virus de la grippe (principalement influenza A et B) qui circulent dans l'air lorsqu'une personne malade tousse, éternue ou parle, ou via des surfaces contaminées.",
+    priseEnCharge: "La grippe saisonnière guérit généralement en une à deux semaines avec du repos, de l'hydratation et des soins contre la fièvre et la douleur (et parfois un antiviral sur avis médical)."
+  },
+  {
+    id: 4,
+    titre: "RHINOPHARYNGITE ( RHUME COMMUN )",
+    definition: "C'est une inflammation bénigne des fosses nasales et de la gorge, qui provoque le nez qui coule ou bouché, des éternuements, un peu de toux et une gêne légère.",
+    origine: "Elle vient surtout de virus (comme les rhinovirus) qui se transmettent facilement d'une personne à l'autre par les gouttelettes respiratoires et les mains.",
+    priseEnCharge: "Elle guérit spontanément en quelques jours (souvent 7 à 10 jours) avec des lavages de nez, du repos et de l'eau, sans besoin d'antibiotique dans la majorité des cas."
+  },
+  {
+    id: 5,
+    titre: "GASTRO-ENTÉRITE AIGUË",
+    definition: "C'est une inflammation brutale de l'estomac et de l'intestin qui cause des diarrhées, des nausées, des vomissements, des crampes abdominales et parfois de la fièvre.",
+    origine: "Elle vient le plus souvent de virus ou de bactéries (parfois de parasites) ingérés via de l'eau non potable, des aliments mal conservés ou des mains mal lavées.",
+    priseEnCharge: "Elle guérit en général en quelques jours ; l'essentiel est de compenser la perte d'eau avec des solutés de réhydratation orale ( SRO ) et de consulter si les signes sont sévères."
+  },
+  {
+    id: 6,
+    titre: "INFECTION URINAIRE ( CYSTITE )",
+    definition: "C'est une inflammation ou infection de la vessie qui donne des brûlures en urinant, des envies fréquentes ou urgentes d'uriner et parfois une gêne dans le bas du ventre.",
+    origine: "Elle vient surtout de bactéries (souvent Escherichia coli) venues de la zone digestive ou génitale qui remontent vers la vessie.",
+    priseEnCharge: "Une cystite simple se guérit avec un traitement antibiotique adapté prescrit par un professionnel de santé, mais elle peut revenir chez certaines personnes si les facteurs favorisants persistent."
+  },
+  {
+    id: 7,
+    titre: "ANGINE / PHARYNGITE",
+    definition: "C'est une inflammation aiguë de la gorge et des amygdales qui rend la déglutition douloureuse, parfois accompagnée de fièvre, de rougeur ou de dépôts blanchâtres.",
+    origine: "Elle vient majoritairement de virus, et plus rarement de bactéries (comme le streptocoque du groupe A), transmises par l'air ou le contact rapproché.",
+    priseEnCharge: "Les angines virales guérissent en quelques jours avec des soins de confort, et les angines bactériennes guérissent avec un antibiotique prescrit après avis médical."
+  },
+  {
+    id: 8,
+    titre: "BRONCHITE AIGUË",
+    definition: "C'est une inflammation passagère des bronches qui provoque surtout une toux (d'abord sèche puis souvent grasse avec des sécrétions) et parfois une gêne thoracique légère.",
+    origine: "Elle vient dans la grande majorité des cas de virus respiratoires (souvent après un rhume), parfois favorisée par la fumée, la poussière ou la pollution.",
+    priseEnCharge: "Elle guérit généralement en deux à trois semaines avec du repos, une bonne hydratation et l'arrêt des irritants (comme la fumée), sans antibiotique sauf cas particulier évalué par un médecin."
+  },
+  {
+    id: 9,
+    titre: "PNEUMONIE",
+    definition: "C'est une infection aiguë des poumons (des alvéoles pulmonaires) qui peut provoquer de la fièvre, des frissons, une toux, de l'essoufflement et des douleurs en respirant.",
+    origine: "Elle vient de bactéries, de virus ou plus rarement de champignons qui atteignent les tissus pulmonaires, souvent après une infection respiratoire ou chez une personne fragilisée.",
+    priseEnCharge: "Elle peut se guérir avec une prise en charge médicale adaptée (antibiotiques si l'origine est bactérienne, repos, oxygène ou soins hospitaliers si nécessaire), car c'est une infection sérieuse à surveiller."
+  },
+  {
+    id: 10,
+    titre: "TUBERCULOSE",
+    definition: "C'est une maladie infectieuse contagieuse qui touche le plus souvent les poumons, avec une toux prolongée, de la fièvre, des sueurs nocturnes, une fatigue et un amaigrissement.",
+    origine: "Elle vient de la bactérie Mycobacterium tuberculosis, qui se propage dans l'air lorsqu'une personne atteinte d'une tuberculose pulmonaire active tousse, parle ou éternue.",
+    priseEnCharge: "La tuberculose se guérit avec un traitement antituberculeux spécifique de plusieurs mois, suivi rigoureusement jusqu'au bout dans un centre de santé pour éviter les résistances."
+  },
+  {
+    id: 11,
+    titre: "PARASITOSES INTESTINALES ( AMIBIASE, OXYUROSE, ASCARIDIOSE )",
+    definition: "Ce sont des infections digestives causées par des parasites (amibes ou vers intestinaux), qui peuvent entraîner des douleurs abdominales, des diarrhées, des ballonnements ou des démangeaisons.",
+    origine: "Elles viennent de l'ingestion d'œufs, de kystes ou de larves présents dans l'eau souillée, des aliments mal lavés, des sols contaminés ou par manque d'hygiène des mains.",
+    priseEnCharge: "Elles se guérissent avec des antiparasitaires ciblés prescrits selon le parasite en cause, mais elles peuvent revenir si l'exposition aux sources contaminées continue."
+  },
+  {
+    id: 12,
+    titre: "MYCOSES CUTANÉES ET GÉNITALES ( CANDIDOSES, DERMATOPHYTIES )",
+    definition: "Ce sont des infections superficielles de la peau, des plis, des ongles ou des muqueuses, qui provoquent souvent des rougeurs, des démangeaisons, des irritations ou une desquamation.",
+    origine: "Elles viennent de champignons microscopiques (levures comme Candida ou dermatophytes) qui prolifèrent facilement avec l'humidité, la chaleur, les frottements ou un déséquilibre local.",
+    priseEnCharge: "Les mycoses superficielles se soignent et se guérissent avec des antifongiques locaux ou oraux adaptés, mais elles peuvent récidiver si l'humidité ou les facteurs favorisants ne sont pas corrigés."
+  },
+  {
+    id: 13,
+    titre: "HYPERTENSION ARTÉRIELLE ( HTA )",
+    definition: "C'est une élévation durable de la pression du sang dans les artères ; elle reste souvent silencieuse pendant longtemps avant d'augmenter le risque cardiaque ou rénal.",
+    origine: "Elle vient d'une combinaison de facteurs génétiques, de l'âge, d'une alimentation trop riche en sel, du manque d'activité physique, du stress, du surpoids ou parfois d'une cause rénale ou hormonale.",
+    priseEnCharge: "C'est généralement une maladie incurable mais gérable avec le temps : un suivi médical régulier, une bonne hygiène de vie et un traitement adapté permettent de la contrôler."
+  },
+  {
+    id: 14,
+    titre: "DIABÈTE SUCRÉ ( SURTOUT TYPE 2 )",
+    definition: "C'est un trouble chronique de la régulation du sucre dans le sang (glycémie), qui devient trop élevé lorsque l'organisme produit ou utilise mal l'insuline.",
+    origine: "Il vient de mécanismes complexes mêlant prédisposition génétique, habitudes alimentaires, sédentarité, excès de poids ou, dans d'autres formes, une atteinte auto-immune du pancréas.",
+    priseEnCharge: "C'est une maladie incurable mais gérable avec le temps : l'alimentation équilibrée, l'activité physique, le suivi de la glycémie et les traitements aident à vivre normalement."
+  },
+  {
+    id: 15,
+    titre: "ASTHME",
+    definition: "C'est une maladie inflammatoire chronique des bronches qui évolue par crises, avec de l'essoufflement, une respiration sifflante, une sensation d'oppression ou de la toux.",
+    origine: "Il vient d'une sensibilité particulière des bronches liée à l'hérédité et à l'environnement, avec des crises déclenchées par des allergènes (poussière, acariens), la fumée, le froid ou l'effort.",
+    priseEnCharge: "C'est une maladie incurable mais gérable avec le temps : un traitement de fond, un inhalateur de secours si besoin et l'évitement des déclencheurs permettent de bien la maîtriser."
+  },
+  {
+    id: 16,
+    titre: "RHINITE ALLERGIQUE ( RHUME DES FOINS )",
+    definition: "C'est une inflammation des voies nasales qui provoque des crises d'éternuements, le nez qui coule ou se bouche, des picotements du nez ou des yeux, souvent à répétition.",
+    origine: "Elle vient d'une réaction excessive du système immunitaire face à des substances normalement inoffensives (acariens, poussières, pollens, poils d'animaux).",
+    priseEnCharge: "C'est une maladie incurable mais gérable avec le temps : en limitant l'exposition aux allergènes et en utilisant des soins nasaux ou antiallergiques adaptés, les symptômes diminuent nettement."
+  },
+  {
+    id: 17,
+    titre: "GASTRITE ET REFLUX GASTRO-ŒSOPHAGIEN ( RGO )",
+    definition: "La gastrite est une irritation de la paroi de l'estomac et le RGO est la remontée de liquide acide dans l'œsophage, causant brûlures d'estomac, douleurs épigastriques ou remontées acides.",
+    origine: "Ils viennent d'un déséquilibre entre l'acidité gastrique et les défenses de la muqueuse, favorisé par certains médicaments (comme les anti-inflammatoires), l'alimentation, l'alcool, le tabac ou le stress.",
+    priseEnCharge: "Une gastrite ponctuelle ou un reflux léger peuvent s'apaiser durablement avec des mesures adaptées, mais lorsqu'ils deviennent chroniques, c'est souvent une affection incurable mais gérable avec le temps."
+  },
+  {
+    id: 18,
+    titre: "ANÉMIE ( NOTAMMENT PAR CARENCE EN FER OU POST-PALUDISME )",
+    definition: "C'est une baisse du taux d'hémoglobine ou de globules rouges dans le sang, qui réduit l'oxygène transporté aux tissus et provoque fatigue, pâleur, essoufflement ou vertiges.",
+    origine: "Elle vient d'un manque de fer, de vitamines (comme la B12 ou la B9), de pertes de sang, d'infections répétées (comme le paludisme) ou de maladies chroniques.",
+    priseEnCharge: "Lorsqu'elle vient d'une carence ou d'une cause traitable, on peut en guérir en corrigeant la cause et en suivant une supplémentation adaptée ; si elle est liée à une maladie chronique, elle reste gérable avec le temps."
+  },
+  {
+    id: 19,
+    titre: "MIGRAINE",
+    definition: "C'est un trouble neurologique qui provoque des crises répétitives de maux de tête souvent pulsatiles (souvent d'un côté), parfois avec nausées et gêne à la lumière ou au bruit.",
+    origine: "Elle vient d'une hyperexcitabilité temporaire de certains circuits nerveux et vasculaires du cerveau, avec un terrain familial et des déclencheurs comme le manque de sommeil, le stress ou certains aliments.",
+    priseEnCharge: "C'est une maladie incurable mais gérable avec le temps : on réduit la fréquence et l'intensité des crises grâce à des traitements adaptés et à l'identification des facteurs déclencheurs."
+  },
+  {
+    id: 20,
+    titre: "ARTHROSE / RHUMATISMES CHRONIQUES",
+    definition: "Ce sont des atteintes durables des articulations (usure du cartilage dans l'arthrose ou inflammation chronique dans certains rhumatismes) entraînant douleurs, raideurs et gêne à bouger.",
+    origine: "Ils viennent du vieillissement articulaire, d'anciennes blessures ou surcharges mécaniques pour l'arthrose, et de dérèglements immunitaires ou inflammatoires pour les rhumatismes chroniques.",
+    priseEnCharge: "Ce sont des maladies incurables mais gérables avec le temps : la kinésithérapie, une activité physique douce adaptée et un suivi médical aident à soulager la douleur et préserver la mobilité."
+  }
+];
+
+const MEDICAMENTS = [
+  {
+    id: 1,
+    nom: "Ubicap forte",
+    texte: "Ubicap forte est utilisé pour soulager les douleurs légères à modérées comme les maux de tête.\nIl aide également à faire baisser la fièvre et certaines douleurs courantes du quotidien.\nSon action repose principalement sur le paracétamol (souvent associé à d'autres actifs selon la formule).\nIl est important de respecter la posologie et de demander conseil à un médecin ou pharmacien."
+  },
+  {
+    id: 2,
+    nom: "Doliprane",
+    texte: "Doliprane est un médicament à base de paracétamol utilisé contre la douleur et la fièvre.\nIl est fréquemment employé pour calmer les maux de tête, les courbatures ou les douleurs dentaires.\nIl n'a pas d'action anti-inflammatoire majeure contrairement à certains anti-inflammatoires classiques.\nRespecte bien les doses recommandées afin d'éviter toute toxicité pour le foie."
+  },
+  {
+    id: 3,
+    nom: "Efferalgan",
+    texte: "Efferalgan contient également du paracétamol pour traiter la fièvre et les douleurs légères à modérées.\nIl soulage notamment les céphalées, les états grippaux et les petites douleurs articulaires ou musculaires.\nSa forme effervescente ou soluble facilite parfois la prise selon les besoins du patient.\nDemande toujours l'avis d'un professionnel de santé en cas de doute ou de traitement prolongé."
+  },
+  {
+    id: 4,
+    nom: "Panadol",
+    texte: "Panadol est une marque courante de paracétamol destinée à calmer la douleur et réduire la fièvre.\nIl aide à soulager les maux de tête, les maux de gorge ou les douleurs liées au rhume.\nIl s'utilise généralement sur une courte durée selon les indications médicales.\nÉvite de l'associer sans avis médical à d'autres médicaments contenant déjà du paracétamol."
+  },
+  {
+    id: 5,
+    nom: "Dafalgan",
+    texte: "Dafalgan est un antalgique et antipyrétique à base de paracétamol.\nIl sert à apaiser les douleurs du quotidien comme les maux de tête ou les douleurs dentaires.\nIl contribue aussi à faire tomber la fièvre chez l'adulte et l'enfant selon le dosage adapté.\nUn avis médical ou pharmaceutique reste conseillé si les symptômes persistent."
+  },
+  {
+    id: 6,
+    nom: "Advil",
+    texte: "Advil est un anti-inflammatoire non stéroïdien (AINS) à base d'ibuprofène.\nIl agit contre la douleur, l'inflammation et la fièvre, par exemple en cas de maux de tête ou courbatures.\nIl est souvent utilisé pour certaines douleurs inflammatoires ou dentaires chez l'adulte.\nIl doit être pris avec prudence en cas de problèmes gastriques, rénaux ou de grossesse."
+  },
+  {
+    id: 7,
+    nom: "Nurofen",
+    texte: "Nurofen est également un médicament à base d'ibuprofène aux propriétés antalgiques et anti-inflammatoires.\nIl aide à réduire la fièvre ainsi que certaines douleurs comme les maux de tête ou règles douloureuses.\nSon utilisation nécessite de respecter les précautions liées aux anti-inflammatoires.\nDemande conseil à un pharmacien ou médecin avant toute prise."
+  },
+  {
+    id: 8,
+    nom: "Spasfon",
+    texte: "Spasfon est un antispasmodique utilisé pour calmer les douleurs liées aux spasmes digestifs ou gynécologiques.\nIl aide notamment à soulager certains maux de ventre ou crampes spasmodiques.\nIl agit en relâchant les contractions musculaires anormales de certaines zones comme l'intestin.\nConsulte un médecin si la douleur abdominale est forte ou accompagnée de fièvre."
+  },
+  {
+    id: 9,
+    nom: "Smecta",
+    texte: "Smecta est un pansement digestif utilisé principalement dans le traitement symptomatique de la diarrhée aiguë.\nIl aide à tapisser la muqueuse digestive et à protéger l'intestin.\nEn cas de diarrhée, il doit toujours s'accompagner d'une bonne hydratation.\nUn avis médical est important, surtout chez l'enfant ou en cas de fièvre élevée."
+  },
+  {
+    id: 10,
+    nom: "Imodium",
+    texte: "Imodium est un médicament antidiarrhéique qui ralentit le transit intestinal.\nIl sert à réduire la fréquence des selles liquides lors d'épisodes de diarrhée aiguë.\nIl ne traite pas la cause infectieuse à lui seul et ne remplace pas la réhydratation.\nÉvite son usage sans avis médical en cas de fièvre ou de selles sanglantes."
+  },
+  {
+    id: 11,
+    nom: "Primpéran",
+    texte: "Primpéran agit contre les nausées et les vomissements en influençant la motricité digestive.\nIl est utilisé sur prescription ou conseil médical pour soulager certains troubles digestifs.\nComme il agit sur le système nerveux et digestif, sa prise doit être bien encadrée.\nDemande toujours l'avis d'un médecin avant de l'utiliser."
+  },
+  {
+    id: 12,
+    nom: "Vogalène",
+    texte: "Vogalène est un antiémétique destiné à soulager les nausées et les vomissements.\nIl aide à calmer l'envie de vomir dans diverses situations digestives.\nIl ne dispense pas de chercher la cause des vomissements ni de bien s'hydrater.\nRespecte strictement la posologie indiquée par un professionnel de santé."
+  },
+  {
+    id: 13,
+    nom: "Gaviscon",
+    texte: "Gaviscon est utilisé pour soulager les brûlures d'estomac et les reflux gastro-œsophagiens.\nIl aide à former une barrière protectrice pour limiter les remontées acides.\nIl apaise souvent la sensation de gêne ou d'aigreur après les repas.\nSi les symptômes reviennent souvent, un avis médical est recommandé."
+  },
+  {
+    id: 14,
+    nom: "Mopral",
+    texte: "Mopral diminue la production d'acide par l'estomac (inhibiteur de la pompe à protons).\nIl est utilisé pour traiter ou soulager certains reflux acides ou irritations gastriques.\nSon action s'inscrit souvent dans un traitement encadré par un médecin.\nNe prolonge pas l'utilisation sans suivi médical."
+  },
+  {
+    id: 15,
+    nom: "Augmentin",
+    texte: "Augmentin est un antibiotique associant l'amoxicilline et l'acide clavulanique.\nIl sert uniquement à traiter certaines infections bactériennes précises, jamais les virus comme un simple rhume.\nUn mauvais usage des antibiotiques favorise la résistance des bactéries.\nIl doit être utilisé uniquement selon l'avis ou l'ordonnance d'un médecin."
+  },
+  {
+    id: 16,
+    nom: "Clamoxyl",
+    texte: "Clamoxyl est un antibiotique de la famille des pénicillines à base d'amoxicilline.\nIl est indiqué pour certaines infections bactériennes (ORL, respiratoires, etc.) diagnostiquées.\nIl est inefficace contre les infections virales et ne doit pas être pris au hasard.\nSuis toujours la prescription et la durée de traitement indiquées par le médecin."
+  },
+  {
+    id: 17,
+    nom: "Flagyl",
+    texte: "Flagyl est un médicament antibactérien et antiparasitaire (à base de métronidazole).\nIl est utilisé pour traiter certaines infections digestives, buccales ou génitales précises.\nIl nécessite un encadrement médical et le respect strict des consignes de prise.\nDemande toujours conseil à un médecin ou pharmacien avant de l'utiliser."
+  },
+  {
+    id: 18,
+    nom: "Coartem",
+    texte: "Coartem est une

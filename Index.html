@@ -3,281 +3,226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Application Médicale — Kinshasa</title>
-  <!-- Liaison corrigée vers Bb.css -->
-  <link rel="stylesheet" href="Bb.css" />
+  <title>Application Médicale — Projet FASI</title>
+  <link rel="stylesheet" href="bb.css" />
 </head>
 <body>
-
-  <!-- EN-TÊTE GLOBAL -->
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app-shell">
+    <header class="topbar">
       <div class="brand">
-        <span class="brand-icon">🏥</span>
+        <span class="brand-badge" aria-hidden="true">🩺</span>
         <div>
-          <h1>Kinshasa Médical</h1>
-          <p id="statut-utilisateur">Mode Invité</p>
+          <h1>Application Médicale</h1>
+          <p class="subtitle">Maladies • Médicaments • Prévention • Hôpitaux de Kinshasa</p>
         </div>
       </div>
-      <button type="button" id="btn-accueil-menu" class="btn btn-outline btn-sm hidden" onclick="afficherVue('vue-menu')">
-        🏠 Menu
-      </button>
-    </div>
-  </header>
+      <div class="account-pill" id="accountStatusBadge">Compte : Invité</div>
+    </header>
 
-  <main class="container">
-
-    <!-- 1. ÉCRAN DE BIENVENUE (CRÉER UN COMPTE / SKIP) -->
-    <section id="vue-accueil" class="card view">
-      <div class="hero-badge">🩺 République Démocratique du Congo • Kinshasa</div>
-      <h2>Bienvenue dans l'Application Médicale</h2>
-      <p class="subtitle">
-        Consultez les 20 maladies fréquentes, 20 médicaments courants, 25 conseils de bonne vie et les hôpitaux des 24 communes de Kinshasa.
-      </p>
-
-      <div class="choice-box">
-        <p class="choice-question">Voulez-vous créer un compte ?</p>
-        <div class="btn-group-vertical">
-          <button type="button" class="btn btn-primary" onclick="afficherVue('vue-inscription')">
-            📝 1. Oui, créer un compte
-          </button>
-          <button type="button" class="btn btn-secondary" onclick="passerInscription()">
-            ⏭️ Skip (Passer et accéder au menu)
-          </button>
-        </div>
+    <section id="accountGateSection" class="card gate-card">
+      <div class="section-head">
+        <h2>===== BIENVENUE DANS LA CRÉATION DU COMPTE =====</h2>
+        <p>Crée ton profil localement sur cet appareil ou passe directement au menu principal.</p>
       </div>
-    </section>
-
-    <!-- 2. FORMULAIRE DE CRÉATION DE COMPTE -->
-    <section id="vue-inscription" class="card view hidden">
-      <div class="section-header">
-        <h2>📝 Création du Compte</h2>
-        <button type="button" class="btn btn-outline btn-sm" onclick="afficherVue('vue-accueil')">← Retour</button>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary" id="btnOpenCreateAccount">
+          1. Créer un compte
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnSkipAccount">
+          Passer (Accéder au menu)
+        </button>
       </div>
 
-      <form id="form-inscription" onsubmit="enregistrerCompte(event)">
-        <div class="form-block">
-          <h3>👤 Nom Complet</h3>
-          <label for="reg-nom">Nom *</label>
-          <input type="text" id="reg-nom" placeholder="Ex: KASELE" required />
-
-          <label for="reg-postnom">Post-nom *</label>
-          <input type="text" id="reg-postnom" placeholder="Ex: LAISI" required />
-
-          <label for="reg-prenom">Prénom *</label>
-          <input type="text" id="reg-prenom" placeholder="Ex: Bryan" required />
-        </div>
-
-        <div class="form-block">
-          <h3>🎂 Date de Naissance &amp; Nationalité</h3>
+      <form id="createAccountForm" class="account-form hidden" autocomplete="off">
+        <fieldset class="form-block">
+          <legend>===== NOM COMPLET =====</legend>
           <div class="grid-3">
-            <div>
-              <label for="reg-jour">Jour *</label>
-              <input type="number" id="reg-jour" min="1" max="31" placeholder="24" required />
-            </div>
-            <div>
-              <label for="reg-mois">Mois (01-12) *</label>
-              <input type="number" id="reg-mois" min="1" max="12" placeholder="02" required />
-            </div>
-            <div>
-              <label for="reg-annee">Année *</label>
-              <input type="number" id="reg-annee" min="1900" max="2026" placeholder="2007" required />
-            </div>
+            <label>
+              <span>Nom</span>
+              <input type="text" id="regNom" required placeholder="Ex. Kasele" />
+            </label>
+            <label>
+              <span>Post-nom</span>
+              <input type="text" id="regPostnom" required placeholder="Ex. Laisi" />
+            </label>
+            <label>
+              <span>Prénom</span>
+              <input type="text" id="regPrenom" required placeholder="Ex. Bryan" />
+            </label>
           </div>
+        </fieldset>
 
-          <label for="reg-nationalite">Nationalité *</label>
-          <input type="text" id="reg-nationalite" placeholder="Ex: Congolaise" required />
-        </div>
-
-        <div class="form-block">
-          <h3>📍 Adresse Actuelle</h3>
-          <label for="reg-pays">Pays *</label>
-          <input type="text" id="reg-pays" value="RDC" required />
-
-          <label for="reg-province">Province *</label>
-          <input type="text" id="reg-province" value="Kinshasa" required />
-
-          <label for="reg-commune">Commune *</label>
-          <input type="text" id="reg-commune" placeholder="Ex: Lemba, Gombe, Ngaliema..." required />
-
-          <label for="reg-quartier">Quartier *</label>
-          <input type="text" id="reg-quartier" placeholder="Ex: Salongo" required />
-
-          <label for="reg-parcelle">Numéro de la parcelle *</label>
-          <input type="text" id="reg-parcelle" placeholder="Ex: 14B" required />
-        </div>
-
-        <div class="form-block">
-          <h3>📞 Contact &amp; Sécurité</h3>
-          <label for="reg-telephone">Numéro de téléphone (+243) *</label>
-          <div class="phone-input">
-            <span>+243</span>
-            <input type="tel" id="reg-telephone" placeholder="812345678" maxlength="9" required />
+        <fieldset class="form-block">
+          <legend>===== DATE DE NAISSANCE & NATIONALITÉ =====</legend>
+          <div class="grid-4">
+            <label>
+              <span>Jour</span>
+              <input type="text" inputmode="numeric" id="regJour" required placeholder="JJ" />
+            </label>
+            <label>
+              <span>Mois (01/02/03...)</span>
+              <input type="text" inputmode="numeric" id="regMois" required placeholder="MM" />
+            </label>
+            <label>
+              <span>Année</span>
+              <input type="text" inputmode="numeric" id="regAnnee" required placeholder="AAAA" />
+            </label>
+            <label>
+              <span>Nationalité</span>
+              <input type="text" id="regNationalite" required placeholder="Ex. Congolaise" />
+            </label>
           </div>
+        </fieldset>
 
-          <label for="reg-email">Adresse Email (Facultatif)</label>
-          <input type="email" id="reg-email" placeholder="exemple@gmail.com" />
+        <fieldset class="form-block">
+          <legend>===== ADRESSE ACTUELLE =====</legend>
+          <div class="grid-3">
+            <label>
+              <span>Pays</span>
+              <input type="text" id="regPays" required placeholder="Ex. RDC" />
+            </label>
+            <label>
+              <span>Province</span>
+              <input type="text" id="regProvince" required placeholder="Ex. Kinshasa" />
+            </label>
+            <label>
+              <span>Commune</span>
+              <input type="text" id="regCommune" required placeholder="Ex. Lemba" />
+            </label>
+            <label>
+              <span>Quartier</span>
+              <input type="text" id="regQuartier" required placeholder="Ex. Salongo" />
+            </label>
+            <label>
+              <span>Numéro de parcelle</span>
+              <input type="text" id="regParcelle" required placeholder="Ex. 12" />
+            </label>
+          </div>
+        </fieldset>
 
-          <label for="reg-mdp">Mot de passe *</label>
-          <input type="password" id="reg-mdp" placeholder="Choisis un mot de passe" required />
-        </div>
+        <fieldset class="form-block">
+          <legend>===== CONTACT =====</legend>
+          <div class="grid-3">
+            <label>
+              <span>Téléphone (+243)</span>
+              <div class="phone-input">
+                <span class="phone-prefix">+243</span>
+                <input type="tel" id="regTel" required placeholder="812345678" />
+              </div>
+            </label>
+            <label>
+              <span>Email (facultatif)</span>
+              <input type="email" id="regEmail" placeholder="exemple@gmail.com" />
+            </label>
+            <label>
+              <span>Mot de passe</span>
+              <input type="password" id="regPassword" required placeholder="Mot de passe" />
+            </label>
+          </div>
+        </fieldset>
 
-        <div id="msg-inscription" class="alert hidden"></div>
-
-        <div class="btn-group-vertical">
-          <button type="submit" class="btn btn-primary">✅ Créer mon compte</button>
-          <button type="button" class="btn btn-secondary" onclick="passerInscription()">⏭️ Skip (Passer)</button>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Valider et créer mon compte</button>
+          <button type="button" class="btn btn-ghost" id="btnCancelCreate">Annuler</button>
         </div>
       </form>
     </section>
 
-    <!-- 3. MENU PRINCIPAL (5 OPTIONS) -->
-    <section id="vue-menu" class="card view hidden">
-      <h2>🧭 Menu Principal</h2>
-      <p class="subtitle">Sélectionnez une rubrique ci-dessous :</p>
-
-      <div class="menu-grid">
-        <button type="button" class="menu-card" onclick="ouvrirMaladies()">
-          <span class="menu-emoji">🦠</span>
-          <div>
-            <strong>1. Maladies</strong>
-            <small>20 maladies fréquentes, origines et traitements</small>
-          </div>
+    <main id="mainAppSection" class="main-app hidden">
+      <nav class="main-menu" aria-label="Menu principal">
+        <button type="button" class="menu-tab active" data-tab="maladies">
+          <span class="tab-num">1.</span> MALADIES
         </button>
-
-        <button type="button" class="menu-card" onclick="ouvrirMedicaments()">
-          <span class="menu-emoji">💊</span>
-          <div>
-            <strong>2. Médicaments</strong>
-            <small>20 médicaments courants et précautions</small>
-          </div>
+        <button type="button" class="menu-tab" data-tab="medicaments">
+          <span class="tab-num">2.</span> MÉDICAMENTS
         </button>
-
-        <button type="button" class="menu-card" onclick="ouvrirConseils()">
-          <span class="menu-emoji">🌿</span>
-          <div>
-            <strong>3. Conseils de Bonne Vie</strong>
-            <small>25 règles d'hygiène, prévention et santé</small>
-          </div>
+        <button type="button" class="menu-tab" data-tab="conseils">
+          <span class="tab-num">3.</span> CONSEILS DE BONNE VIE
         </button>
-
-        <button type="button" class="menu-card" onclick="ouvrirMonCompte()">
-          <span class="menu-emoji">👤</span>
-          <div>
-            <strong>4. Mon Compte</strong>
-            <small>Consulter ou modifier vos informations</small>
-          </div>
+        <button type="button" class="menu-tab" data-tab="compte">
+          <span class="tab-num">4.</span> MON COMPTE
         </button>
-
-        <button type="button" class="menu-card" onclick="ouvrirHopitaux()">
-          <span class="menu-emoji">🏥</span>
-          <div>
-            <strong>5. Hôpitaux de Kinshasa</strong>
-            <small>4 districts • 24 communes • Centres de santé</small>
-          </div>
+        <button type="button" class="menu-tab" data-tab="hopitaux">
+          <span class="tab-num">5.</span> HÔPITAUX DE KINSHASA
         </button>
-      </div>
-    </section>
+      </nav>
 
-    <!-- 4. LISTE DYNAMIQUE (MALADIES / MÉDICAMENTS / CONSEILS) -->
-    <section id="vue-liste" class="card view hidden">
-      <div class="section-header">
-        <h2 id="titre-liste">Liste</h2>
-        <button type="button" class="btn btn-outline btn-sm" onclick="afficherVue('vue-menu')">← Menu</button>
-      </div>
+      <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
 
-      <input type="text" id="recherche-liste" class="search-bar" placeholder="🔍 Rechercher dans la liste..." oninput="filtrerListeActuelle()" />
-
-      <div id="conteneur-liste" class="items-list"></div>
-    </section>
-
-    <!-- 5. DÉTAIL D'UN ÉLÉMENT -->
-    <section id="vue-detail" class="card view hidden">
-      <div class="section-header">
-        <h2 id="titre-detail">Détail</h2>
-        <button type="button" id="btn-retour-detail" class="btn btn-outline btn-sm">← Retour</button>
-      </div>
-      <div id="contenu-detail" class="detail-box"></div>
-      <button type="button" id="btn-retour-detail-bas" class="btn btn-primary full-width">🔙 Retour à la liste</button>
-    </section>
-
-    <!-- 6. MON COMPTE & MODIFICATION -->
-    <section id="vue-compte" class="card view hidden">
-      <div class="section-header">
-        <h2>👤 Info sur le Compte</h2>
-        <button type="button" class="btn btn-outline btn-sm" onclick="afficherVue('vue-menu')">← Menu</button>
-      </div>
-
-      <div id="contenu-compte-sans" class="hidden">
-        <div class="alert alert-warning">
-          ⚠️ Vous n'aviez pas créé de compte. Créez-en un maintenant pour accéder à votre profil.
+      <!-- 1. MALADIES -->
+      <section id="view-maladies" class="view-panel active">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h2>=== LISTE DES MALADIES (CHOISISSEZ VOS MALADIES) ===</h2>
+              <p>Sélectionne une pathologie pour voir sa définition, son origine et sa prise en charge.</p>
+            </div>
+            <input type="search" id="searchMaladie" class="search-box" placeholder="Rechercher une maladie..." />
+          </div>
+          <div id="maladiesGrid" class="items-grid"></div>
+          <div id="maladieDetailBox" class="detail-box hidden"></div>
         </div>
-        <button type="button" class="btn btn-primary full-width" onclick="afficherVue('vue-inscription')">
-          📝 Créer un compte maintenant
-        </button>
-      </div>
+      </section>
 
-      <div id="contenu-compte-avec" class="hidden">
-        <div id="infos-utilisateur-affichage" class="info-cards"></div>
-
-        <h3 class="modif-title">⚙️ Modification du compte</h3>
-        <div class="modif-buttons">
-          <button type="button" class="btn btn-secondary" onclick="demanderModification('nom')">1. Changer le nom complet</button>
-          <button type="button" class="btn btn-secondary" onclick="demanderModification('naissance')">2. Changer la date de naissance</button>
-          <button type="button" class="btn btn-secondary" onclick="demanderModification('telephone')">3. Changer le numéro de téléphone</button>
-          <button type="button" class="btn btn-secondary" onclick="demanderModification('email')">4. Changer l'adresse e-mail</button>
-          <button type="button" class="btn btn-secondary" onclick="demanderModification('mdp')">5. Changer le mot de passe</button>
-          <button type="button" class="btn btn-secondary" onclick="demanderModification('adresse')">6. Changer l'adresse</button>
-        </div>
-
-        <!-- ZONE DE VÉRIFICATION ET ÉDITION -->
-        <div id="zone-verification" class="verif-box hidden">
-          <h3>🔐 Vérification de sécurité</h3>
-          <p class="small-note">Entrez votre e-mail ou numéro de téléphone ainsi que votre mot de passe actuel :</p>
-          <label for="verif-email">Adresse E-mail</label>
-          <input type="email" id="verif-email" placeholder="Votre email" />
-          <label for="verif-tel">Numéro de téléphone (+243)</label>
-          <input type="tel" id="verif-tel" placeholder="812345678" />
-          <label for="verif-mdp">Mot de passe *</label>
-          <input type="password" id="verif-mdp" placeholder="Votre mot de passe" />
-          <div id="msg-verif" class="alert hidden"></div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" onclick="validerVerification()">Vérifier</button>
-            <button type="button" class="btn btn-outline" onclick="fermerZonesCompte()">Annuler</button>
+      <!-- 2. MÉDICAMENTS -->
+      <section id="view-medicaments" class="view-panel hidden">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h2>=== LISTE DES MÉDICAMENTS ===</h2>
+              <p>20 médicaments de référence : usages, précautions et rappels de bon usage.</p>
+            </div>
+            <input type="search" id="searchMedicament" class="search-box" placeholder="Rechercher un médicament..." />
           </div>
+          <div id="medicamentsGrid" class="items-grid"></div>
+          <div id="medicamentDetailBox" class="detail-box hidden"></div>
         </div>
+      </section>
 
-        <div id="zone-edition" class="verif-box hidden">
-          <h3 id="titre-edition">✏️ Modifier</h3>
-          <div id="champs-edition"></div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" onclick="sauvegarderModification()">Enregistrer</button>
-            <button type="button" class="btn btn-outline" onclick="fermerZonesCompte()">Annuler</button>
+      <!-- 3. CONSEILS DE BONNE VIE -->
+      <section id="view-conseils" class="view-panel hidden">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h2>=== LISTE DES CONSEILS DE BONNE VIE ===</h2>
+              <p>25 recommandations pratiques pour l'hygiène, la prévention et le bien-être.</p>
+            </div>
+            <input type="search" id="searchConseil" class="search-box" placeholder="Rechercher un conseil..." />
           </div>
+          <div id="conseilsGrid" class="items-grid"></div>
+          <div id="conseilDetailBox" class="detail-box hidden"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 7. HÔPITAUX DE KINSHASA (DISTRICTS -> COMMUNES -> HÔPITAUX) -->
-    <section id="vue-hopitaux" class="card view hidden">
-      <div class="section-header">
-        <h2 id="titre-hopitaux">🏥 Hôpitaux de Kinshasa</h2>
-        <button type="button" id="btn-retour-hopitaux" class="btn btn-outline btn-sm" onclick="afficherVue('vue-menu')">← Menu</button>
-      </div>
+      <!-- 4. MON COMPTE -->
+      <section id="view-compte" class="view-panel hidden">
+        <div class="card" id="accountContent"></div>
+      </section>
 
-      <p id="sous-titre-hopitaux" class="subtitle">Choisissez votre district :</p>
-      <input type="text" id="recherche-hopital" class="search-bar hidden" placeholder="🔍 Rechercher un hôpital ou une avenue..." oninput="filtrerHopitaux()" />
+      <!-- 5. HÔPITAUX DE KINSHASA -->
+      <section id="view-hopitaux" class="view-panel hidden">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h2>=== HÔPITAUX ET CENTRES DE SANTÉ — KINSHASA ===</h2>
+              <p>Choisis un district, puis une commune pour consulter les 20 structures répertoriées.</p>
+            </div>
+            <input type="search" id="searchHopital" class="search-box" placeholder="Filtrer un hôpital ou quartier..." />
+          </div>
 
-      <div id="conteneur-hopitaux" class="items-list"></div>
-    </section>
+          <div class="district-bar" id="districtBar"></div>
+          <div class="commune-bar" id="communeBar"></div>
+          <div id="hopitauxList" class="hospitals-list"></div>
+        </div>
+      </section>
+    </main>
 
-  </main>
+    <footer class="footer-note">
+      <p>Outil éducatif et informatif — Demande toujours l'avis d'un médecin ou d'un pharmacien qualifié.</p>
+    </footer>
+  </div>
 
-  <footer class="footer">
-    <p>⚠️ Application informative — En cas d'urgence ou de doute médical, consultez toujours un médecin.</p>
-  </footer>
-
-  <!-- Liaison corrigée vers Bb.js -->
-  <script src="Bb.js"></script>
+  <script src="bb.js"></script>
 </body>
-</html>
+  </html>
+  

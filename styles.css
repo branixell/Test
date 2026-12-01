@@ -1000,3 +1000,167 @@ input.invalid {
     flex-direction: column;
   }
 }
+
+
+/* Vérification à 6 chiffres (SMS / E-mail) */
+.otp-verification-panel {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 184, 166, 0.08);
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  animation: fadeSlide 0.25s ease;
+}
+
+.otp-channel-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+.otp-channel-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #5eead4;
+  margin-bottom: 10px;
+}
+
+.otp-channel-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.otp-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.otp-radio-label input[type="radio"] {
+  width: auto;
+  accent-color: var(--accent-teal);
+}
+
+.otp-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.otp-code-input {
+  max-width: 220px;
+  letter-spacing: 0.28em;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+
+/* Crédit coloré PAR kasele ( Branixell ) et Vladimir ( MK ) */
+.author-credit-banner {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px auto 12px !important;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.16), rgba(99, 102, 241, 0.18), rgba(236, 72, 153, 0.16));
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  color: #f8fafc !important;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+}
+
+.author-kasele {
+  background: linear-gradient(135deg, #2dd4bf, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.author-vladimir {
+  background: linear-gradient(135deg, #f472b6, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Mot de passe oublié & compte à rebours 60 secondes */
+.verify-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.verify-header-row .verify-label {
+  margin-bottom: 0;
+}
+
+.btn-forgot-link {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(244, 63, 94, 0.2));
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.btn-forgot-link:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.32), rgba(244, 63, 94, 0.28));
+}
+
+.forgot-pass-box {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  animation: fadeSlide 0.22s ease;
+}
+
+.forgot-pass-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.countdown-pill.urgent {
+  background: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.55);
+}

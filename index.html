@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FASI Santé Kinshasa — Portail Médical & Bien-être</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <!-- Écran Authentification & Mode Invité -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card glass-panel">
+      <div class="brand-header">
+        <div class="brand-badge">🩺 FASI SANTÉ • KINSHASA</div>
+        <h1>Bienvenue dans l'Application Médicale</h1>
+        <p>Explore les maladies courantes, médicaments, conseils santé et hôpitaux de Kinshasa — ou connecte-toi pour gérer ton profil complet 🏥✨.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="register">📝 Créer un compte</button>
+        <button type="button" class="auth-tab" data-auth-tab="login">🔐 Connexion</button>
+        <button type="button" class="auth-tab" data-auth-tab="guest">🕶️ Mode Invité</button>
+      </div>
+
+      <!-- Formulaire de création de compte -->
+      <form id="register-form" class="auth-form active" novalidate>
+        <div class="form-section-title">👤 Identité (lettres uniquement, sans espace ni symbole)</div>
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label for="reg-nom">Nom *</label>
+            <input type="text" id="reg-nom" placeholder="Ex: KASELE" autocomplete="family-name" required />
+            <small class="field-hint">Lettres uniquement (pas d'espace, signe ou _)</small>
+            <span class="field-error" id="err-reg-nom"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-postnom">Post-nom *</label>
+            <input type="text" id="reg-postnom" placeholder="Ex: LAISI" required />
+            <small class="field-hint">Lettres uniquement (pas d'espace, signe ou _)</small>
+            <span class="field-error" id="err-reg-postnom"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-prenom">Prénom *</label>
+            <input type="text" id="reg-prenom" placeholder="Ex: BRYAN" autocomplete="given-name" required />
+            <small class="field-hint">Lettres uniquement (pas d'espace, signe ou _)</small>
+            <span class="field-error" id="err-reg-prenom"></span>
+          </div>
+        </div>
+
+        <div class="form-section-title">🎂 Date de naissance & Nationalité</div>
+        <div class="form-grid-4">
+          <div class="field-group">
+            <label for="reg-jour">Jour *</label>
+            <input type="text" id="reg-jour" inputmode="numeric" maxlength="2" placeholder="JJ" required />
+            <span class="field-error" id="err-reg-jour"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-mois">Mois (01-12) *</label>
+            <input type="text" id="reg-mois" inputmode="numeric" maxlength="2" placeholder="MM" required />
+            <span class="field-error" id="err-reg-mois"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-annee">Année *</label>
+            <input type="text" id="reg-annee" inputmode="numeric" maxlength="4" placeholder="AAAA" required />
+            <span class="field-error" id="err-reg-annee"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-nationalite">Nationalité *</label>
+            <input type="text" id="reg-nationalite" placeholder="Ex: Congolaise" required />
+            <span class="field-error" id="err-reg-nationalite"></span>
+          </div>
+        </div>
+
+        <div class="form-section-title">📍 Adresse actuelle</div>
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label for="reg-pays">Pays *</label>
+            <input type="text" id="reg-pays" placeholder="Ex: RD Congo" required />
+            <span class="field-error" id="err-reg-pays"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-province">Province *</label>
+            <input type="text" id="reg-province" placeholder="Ex: Kinshasa" required />
+            <span class="field-error" id="err-reg-province"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-commune">Commune *</label>
+            <input type="text" id="reg-commune" placeholder="Ex: Gombe" required />
+            <span class="field-error" id="err-reg-commune"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-quartier">Quartier *</label>
+            <input type="text" id="reg-quartier" placeholder="Ex: Socimat" required />
+            <span class="field-error" id="err-reg-quartier"></span>
+          </div>
+          <div class="field-group">
+            <label for="reg-parcelle">N° Parcelle *</label>
+            <input type="text" id="reg-parcelle" placeholder="Ex: 14B" required />
+            <span class="field-error" id="err-reg-parcelle"></span>
+          </div>
+        </div>
+
+        <div class="form-section-title">📱 Contact & Sécurité</div>
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label for="reg-phone">Téléphone (+243) *</label>
+            <div class="phone-input-box">
+              <span class="phone-prefix">+243</span>
+              <input type="text" id="reg-phone" inputmode="numeric" maxlength="9" placeholder="812345678" required />
+            </div>
+            <small class="field-hint">Chiffres uniquement, max 9 chiffres (ex: 812345678)</small>
+            <span class="field-error" id="err-reg-phone"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="reg-email">Adresse e-mail (facultatif)</label>
+            <input type="email" id="reg-email" placeholder="exemple@domaine.com" />
+            <span class="field-error" id="err-reg-email"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="reg-password">Mot de passe robuste *</label>
+            <div class="password-box">
+              <input type="password" id="reg-password" placeholder="Abcdef1@!" required />
+              <button type="button" class="toggle-pass-btn" data-target="reg-password" aria-label="Afficher le mot de passe">👁️</button>
+            </div>
+            <div class="strength-meter">
+              <div id="password-strength-bar" class="strength-bar"></div>
+            </div>
+            <small id="password-strength-label" class="field-hint">Majuscule + minuscule + caractère spécial obligatoires</small>
+            <span class="field-error" id="err-reg-password"></span>
+          </div>
+        </div>
+
+        <div id="register-global-alert" class="alert-box hidden"></div>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary">✅ Créer mon compte</button>
+          <button type="button" id="quick-guest-btn" class="btn btn-ghost">🕶️ Continuer en mode invité</button>
+        </div>
+      </form>
+
+      <!-- Formulaire de connexion -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="login-identifier">Téléphone (sans +243) ou E-mail *</label>
+            <input type="text" id="login-identifier" placeholder="Ex: 812345678 ou nom@mail.com" required />
+            <span class="field-error" id="err-login-identifier"></span>
+          </div>
+          <div class="field-group">
+            <label for="login-password">Mot de passe *</label>
+            <div class="password-box">
+              <input type="password" id="login-password" placeholder="Ton mot de passe" required />
+              <button type="button" class="toggle-pass-btn" data-target="login-password" aria-label="Afficher le mot de passe">👁️</button>
+            </div>
+            <span class="field-error" id="err-login-password"></span>
+          </div>
+        </div>
+
+        <div id="login-alert" class="alert-box hidden"></div>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary">🔓 Se connecter</button>
+          <button type="button" class="btn btn-ghost switch-to-guest">🕶️ Mode Invité</button>
+        </div>
+      </form>
+
+      <!-- Onglet Mode Invité -->
+      <div id="guest-panel" class="auth-form">
+        <div class="guest-box">
+          <div class="guest-icon">🕶️</div>
+          <h3>Mode Invité Actif</h3>
+          <p>Tu accèdes directement aux <strong>Maladies</strong>, <strong>Médicaments</strong>, <strong>Conseils de bonne vie</strong> et <strong>Hôpitaux de Kinshasa</strong> sans créer de compte.</p>
+          <p class="guest-note">🔒 <strong>À savoir :</strong> L'espace <em>Mon Compte</em>, la modification des informations personnelles et la sauvegarde de tes notes/favoris nécessitent de te connecter ou créer un compte.</p>
+          <button type="button" id="enter-guest-btn" class="btn btn-primary">🚀 Entrer en tant qu'invité</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Application principale -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar glass-panel">
+      <div class="topbar-left">
+        <div class="logo-pill">🩺 FASI SANTÉ</div>
+        <div id="session-badge" class="session-badge guest-badge">🕶️ Mode Invité</div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button type="button" class="nav-btn active" data-section="maladies">🦠 Maladies</button>
+        <button type="button" class="nav-btn" data-section="medicaments">💊 Médicaments</button>
+        <button type="button" class="nav-btn" data-section="conseils">🌿 Conseils</button>
+        <button type="button" class="nav-btn" data-section="hopitaux">🏥 Hôpitaux</button>
+        <button type="button" class="nav-btn" data-section="compte">👤 Mon Compte <span id="lock-account-icon">🔒</span></button>
+      </nav>
+
+      <div class="topbar-right">
+        <button type="button" id="auth-action-btn" class="btn btn-sm btn-outline">🔐 Connexion / Compte</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-strip glass-panel">
+        <div>
+          <h2 id="section-title">🦠 Maladies Courantes</h2>
+          <p id="section-subtitle">Définition, origine et prise en charge ou gestion médicale.</p>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔎</span>
+          <input type="search" id="global-search" placeholder="Rechercher dans cette section..." />
+        </div>
+      </section>
+
+      <!-- SECTION 1 : MALADIES -->
+      <section id="sec-maladies" class="app-section active">
+        <div id="maladies-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- SECTION 2 : MÉDICAMENTS -->
+      <section id="sec-medicaments" class="app-section">
+        <div id="medicaments-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- SECTION 3 : CONSEILS DE BONNE VIE -->
+      <section id="sec-conseils" class="app-section">
+        <div id="conseils-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- SECTION 4 : HÔPITAUX DE KINSHASA -->
+      <section id="sec-hopitaux" class="app-section">
+        <div class="filters-bar glass-panel">
+          <div class="field-group">
+            <label for="district-select">🏛️ District de Kinshasa</label>
+            <select id="district-select">
+              <option value="ALL">Tous les districts (4)</option>
+              <option value="LUKUNGA">LUKUNGA</option>
+              <option value="FUNA">FUNA</option>
+              <option value="MONT-AMBA">MONT-AMBA</option>
+              <option value="TSHANGU">TSHANGU</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="commune-select">🏘️ Commune</label>
+            <select id="commune-select">
+              <option value="ALL">Toutes les communes</option>
+            </select>
+          </div>
+          <div class="field-group filter-action-end">
+            <button type="button" id="refresh-geo-btn" class="btn btn-soft btn-sm">📍 Hôpitaux les plus proches</button>
+          </div>
+        </div>
+
+        <!-- Panneau de localisation de l'hôpital cliqué + lancement Google Maps -->
+        <div id="selected-hospital-panel" class="glass-panel selected-hospital-banner hidden">
+          <div class="selected-hospital-info">
+            <div class="selected-hospital-tag">📍 LOCALISATION DE L'HÔPITAL SÉLECTIONNÉ</div>
+            <h3 id="sel-hosp-name"></h3>
+            <p id="sel-hosp-loc" class="hospital-meta"></p>
+            <p id="sel-hosp-prec" class="hospital-meta"></p>
+          </div>
+          <div class="selected-hospital-actions">
+            <a id="sel-hosp-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              🗺️ Lancer Google Maps
+            </a>
+            <button type="button" id="clear-sel-hosp-btn" class="btn btn-ghost btn-sm">✕ Fermer</button>
+          </div>
+        </div>
+
+        <div id="hopitaux-grid" class="hospitals-grid"></div>
+      </section>
+
+      <!-- SECTION 5 : MON COMPTE -->
+      <section id="sec-compte" class="app-section">
+        <div id="account-locked-card" class="glass-panel locked-card hidden">
+          <div class="locked-icon">🔐</div>
+          <h3>Connexion requise pour « Mon Compte »</h3>
+          <p>Tu es actuellement en <strong>Mode Invité</strong>. Connecte-toi ou crée un compte pour consulter ton profil, modifier tes informations et enregistrer tes notes santé personnelles.</p>
+          <div class="auth-actions centered">
+            <button type="button" id="locked-open-auth-btn" class="btn btn-primary">🚀 Se connecter ou créer un compte</button>
+          </div>
+        </div>
+
+        <div id="account-unlocked-content" class="hidden">
+          <div class="account-layout">
+            <div class="glass-panel account-card">
+              <div class="account-card-header">
+                <h3>📋 Informations du Compte</h3>
+                <span class="pill-ok">✅ Vérifié</span>
+              </div>
+              <div id="account-details-list" class="account-details"></div>
+            </div>
+
+            <div class="glass-panel account-card">
+              <h3>✏️ Modifier mes informations</h3>
+              <p class="muted-text">Choisis une catégorie à mettre à jour. Une vérification de sécurité est demandée avant validation 🛡️.</p>
+
+              <div class="mod-buttons">
+                <button type="button" class="btn btn-sm btn-soft" data-mod="name">👤 Nom complet</button>
+                <button type="button" class="btn btn-sm btn-soft" data-mod="dob">🎂 Date de naissance</button>
+                <button type="button" class="btn btn-sm btn-soft" data-mod="phone">📱 Téléphone</button>
+                <button type="button" class="btn btn-sm btn-soft" data-mod="email">✉️ E-mail</button>
+                <button type="button" class="btn btn-sm btn-soft" data-mod="password">🔑 Mot de passe</button>
+                <button type="button" class="btn btn-sm btn-soft" data-mod="address">📍 Adresse</button>
+              </div>
+
+              <form id="mod-form" class="mod-form hidden" novalidate>
+                <h4 id="mod-form-title" class="mod-title"></h4>
+
+                <div class="verify-box">
+                  <div class="verify-label">🛡️ Étape 1 : Vérification d'identité</div>
+                  <div class="form-grid-3">
+                    <div class="field-group">
+                      <label for="verify-email">E-mail enregistré</label>
+                      <input type="text" id="verify-email" placeholder="ton@email.com" />
+                    </div>
+                    <div class="field-group">
+                      <label for="verify-phone">Téléphone (sans +243)</label>
+                      <input type="text" id="verify-phone" inputmode="numeric" maxlength="9" placeholder="812345678" />
+                    </div>
+                    <div class="field-group">
+                      <label for="verify-pass">Mot de passe actuel *</label>
+                      <input type="password" id="verify-pass" placeholder="Mot de passe" required />
+                    </div>
+                  </div>
+                </div>
+
+                <div id="mod-dynamic-fields" class="mod-fields"></div>
+                <div id="mod-alert" class="alert-box hidden"></div>
+
+                <div class="auth-actions">
+                  <button type="submit" class="btn btn-primary btn-sm">💾 Enregistrer la modification</button>
+                  <button type="button" id="cancel-mod-btn" class="btn btn-ghost btn-sm">Annuler</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="glass-panel account-card mt-24">
+            <h3>📓 Carnet Santé Personnel (Espace Membre)</h3>
+            <p class="muted-text">Ajoute des rappels ou notes personnelles (ex. rendez-vous médical, prise d'eau, allergies).</p>
+            <div class="note-creator">
+              <input type="text" id="health-note-input" placeholder="Ex: Contrôle tension mardi à 9h..." />
+              <button type="button" id="add-note-btn" class="btn btn-primary btn-sm">➕ Ajouter</button>
+            </div>
+            <ul id="health-notes-list" class="notes-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modale de détail -->
+    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card glass-panel">
+        <div class="modal-head">
+          <span id="modal-tag" class="modal-tag"></span>
+          <button type="button" id="close-modal-btn" class="icon-close-btn" aria-label="Fermer">✕</button>
+        </div>
+        <h3 id="modal-title"></h3>
+        <div id="modal-body" class="modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" id="modal-done-btn" class="btn btn-primary btn-sm">👍 Compris</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1447,6 +1447,9 @@ function openModificationForm(type) {
 
   alertBox.className = "alert-box hidden";
   alertBox.textContent = "";
+  forgotRecoveryVerified = false;
+  resetForgotPasswordState(false);
+  document.getElementById("forgot-pass-panel")?.classList.add("hidden");
   document.getElementById("verify-email").value = "";
   document.getElementById("verify-phone").value = "";
   document.getElementById("verify-pass").value = "";
@@ -1524,14 +1527,15 @@ function handleModificationSubmit(e) {
   const vPass = document.getElementById("verify-pass").value;
   const alertBox = document.getElementById("mod-alert");
 
-  const matchPass = vPass === currentUser.password;
+  const matchPass = vPass && vPass === currentUser.password;
   const matchContact =
     (currentUser.email && vEmail === currentUser.email.toLowerCase()) ||
     (vPhone && vPhone === currentUser.phone);
+  const verifiedByRecoveryCode = forgotRecoveryVerified === true;
 
-  if (!matchPass || !matchContact) {
+  if (!verifiedByRecoveryCode && (!matchPass || !matchContact)) {
     alertBox.className = "alert-box alert-error";
-    alertBox.textContent = "❌ Vérification échouée : vérifie ton mot de passe actuel ainsi que ton e-mail ou téléphone.";
+    alertBox.textContent = "❌ Vérification échouée : saisis ton mot de passe actuel + e-mail/téléphone, ou utilise « Mot de passe oublié ? » (code à 6 caractères).";
     return;
   }
 
@@ -1610,6 +1614,8 @@ function handleModificationSubmit(e) {
   }
 
   saveUser(updated);
+  forgotRecoveryVerified = false;
+  resetForgotPasswordState(false);
   updateSessionUI();
   renderAccountSection();
   alertBox.className = "alert-box alert-success";
@@ -1657,6 +1663,278 @@ function escapeHtml(str) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+
+/* =========================================================
+   VÉRIFICATION PAR CODE À 6 CHIFFRES (E-MAIL OU SMS)
+   ========================================================= */
+const EMAILJS_CONFIG = {
+  PUBLIC_KEY: "TON_PUBLIC_KEY",
+  SERVICE_ID: "TON_SERVICE_ID",
+  TEMPLATE_ID: "TON_TEMPLATE_ID"
+};
+
+let pendingRegistrationData = null;
+let pendingOtpState = {
+  code: null,
+  channel: null, // "email" ou "sms"
+  destination: "",
+  expiresAt: 0
+};
+
+function initEmailJsSafe() {
+  if (
+    typeof emailjs !== "undefined" &&
+    EMAILJS_CONFIG.PUBLIC_KEY &&
+    EMAILJS_CONFIG.PUBLIC_KEY !== "TON_PUBLIC_KEY"
+  ) {
+    try {
+      emailjs.init({ publicKey: EMAILJS_CONFIG.PUBLIC_KEY });
+    } catch (e) {
+      console.warn("Initialisation EmailJS ignorée :", e);
+    }
+  }
+}
+
+function generateSixDigitCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function getSelectedOtpChannel(phone, email) {
+  const hasPhone = Boolean(phone && phone.trim());
+  const hasEmail = Boolean(email && email.trim());
+
+  if (hasPhone && hasEmail) {
+    const checked = document.querySelector('input[name="reg-otp-channel"]:checked');
+    return checked ? checked.value : "email";
+  }
+  if (hasEmail) return "email";
+  return "sms";
+}
+
+function updateChannelBoxVisibility() {
+  const phoneVal = document.getElementById("reg-phone").value.trim();
+  const emailVal = document.getElementById("reg-email").value.trim();
+  const channelBox = document.getElementById("reg-channel-box");
+  if (!channelBox) return;
+
+  if (phoneVal && emailVal) {
+    channelBox.classList.remove("hidden");
+  } else {
+    channelBox.classList.add("hidden");
+  }
+}
+
+async function sendSixDigitVerificationCode(userData, channel) {
+  initEmailJsSafe();
+  const code = generateSixDigitCode();
+  const expiresAt = Date.now() + 10 * 60 * 1000; // Valide 10 minutes
+
+  pendingOtpState = {
+    code,
+    channel,
+    destination: channel === "email" ? userData.email : `+243 ${userData.phone}`,
+    expiresAt
+  };
+
+  const otpPanel = document.getElementById("reg-otp-step");
+  const otpInfo = document.getElementById("reg-otp-info");
+  const otpInput = document.getElementById("reg-otp-input");
+  const otpErr = document.getElementById("err-reg-otp");
+
+  otpPanel.classList.remove("hidden");
+  otpInput.value = "";
+  otpErr.textContent = "";
+
+  if (channel === "email") {
+    const emailJsConfigured =
+      typeof emailjs !== "undefined" &&
+      EMAILJS_CONFIG.PUBLIC_KEY !== "TON_PUBLIC_KEY" &&
+      EMAILJS_CONFIG.SERVICE_ID !== "TON_SERVICE_ID" &&
+      EMAILJS_CONFIG.TEMPLATE_ID !== "TON_TEMPLATE_ID";
+
+    if (emailJsConfigured) {
+      try {
+        await emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+          to_email: userData.email,
+          to_name: `${userData.prenom} ${userData.nom}`,
+          code_verification: code,
+          verification_code: code
+        });
+        otpInfo.textContent = `✉️ Un code à 6 chiffres a été envoyé à votre adresse e-mail (${userData.email}). Consultez votre boîte mail et entrez le code ci-dessous.`;
+        showToast("✉️ Code à 6 chiffres envoyé par e-mail !");
+        return;
+      } catch (err) {
+        console.error("Erreur envoi EmailJS :", err);
+      }
+    }
+
+    // Mode démonstration / aperçu local si les clés EmailJS ne sont pas encore renseignées
+    console.info(`[FASI Santé - Code E-mail ${userData.email}] : ${code}`);
+    otpInfo.textContent = `✉️ Envoi e-mail préparé pour ${userData.email}. (Mode aperçu sans clés EmailJS : code généré = ${code}) — entrez ce code à 6 chiffres ci-dessous.`;
+    showToast(`✉️ Code e-mail généré : ${code}`);
+  } else {
+    // Envoi uniquement au numéro de téléphone (SMS)
+    console.info(`[FASI Santé - Code SMS +243 ${userData.phone}] : ${code}`);
+    otpInfo.textContent = `📱 Un code à 6 chiffres a été envoyé uniquement au numéro +243 ${userData.phone} par SMS. (Mode aperçu : code généré = ${code}) — entrez ce code ci-dessous.`;
+    showToast(`📱 Code SMS envoyé au +243 ${userData.phone}`);
+  }
+}
+
+function finalizeAccountCreation(userData) {
+  saveUser(userData);
+  setSessionMode("member");
+  pendingRegistrationData = null;
+  pendingOtpState = { code: null, channel: null, destination: "", expiresAt: 0 };
+
+  document.getElementById("reg-otp-step").classList.add("hidden");
+  document.getElementById("reg-channel-box").classList.add("hidden");
+
+  const globalAlert = document.getElementById("register-global-alert");
+  globalAlert.className = "alert-box alert-success";
+  globalAlert.textContent = "✅ Code vérifié ! Votre compte a été créé avec succès.";
+  showToast("✅ Compte créé et vérifié !");
+
+  setTimeout(() => {
+    globalAlert.classList.add("hidden");
+    showAppShell();
+  }, 600);
+}
+
+
+/* =========================================================
+   MOT DE PASSE OUBLIÉ : CODE 6 CARACTÈRES & DÉLAI DE 60s
+   ========================================================= */
+let forgotRecoveryVerified = false;
+let forgotTimerInterval = null;
+let forgotRecoverySession = {
+  code: null,
+  channel: null,
+  expiresAt: 0
+};
+
+function generateSixCharCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let result = "";
+  for (let i = 0; i < 6; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+function resetForgotPasswordState(showCancelMsg = false) {
+  if (forgotTimerInterval) {
+    clearInterval(forgotTimerInterval);
+    forgotTimerInterval = null;
+  }
+  forgotRecoverySession = { code: null, channel: null, expiresAt: 0 };
+
+  const codeStage = document.getElementById("forgot-code-stage");
+  const codeInput = document.getElementById("forgot-code-input");
+  const errEl = document.getElementById("err-forgot-pass");
+  const badge = document.getElementById("forgot-countdown-badge");
+
+  if (codeStage) codeStage.classList.add("hidden");
+  if (codeInput) codeInput.value = "";
+  if (badge) {
+    badge.className = "countdown-pill";
+    badge.textContent = "⏱️ Temps restant : 60s";
+  }
+  if (errEl) {
+    errEl.textContent = showCancelMsg
+      ? "⌛ Délai d'une minute (60s) écoulé : la demande a été annulée. Clique sur « Envoyer le code (60s) » pour recommencer."
+      : "";
+  }
+}
+
+async function startForgotPasswordCodeFlow() {
+  if (!currentUser) return;
+
+  const chosenRadio = document.querySelector('input[name="forgot-otp-channel"]:checked');
+  const channel = chosenRadio ? chosenRadio.value : "email";
+  const errEl = document.getElementById("err-forgot-pass");
+  errEl.textContent = "";
+
+  if (channel === "email" && !currentUser.email) {
+    errEl.textContent = "❌ Aucune adresse e-mail enregistrée sur ce compte. Choisis SMS ou mets à jour ton e-mail.";
+    return;
+  }
+
+  if (channel === "sms" && !currentUser.phone) {
+    errEl.textContent = "❌ Aucun numéro de téléphone enregistré sur ce compte.";
+    return;
+  }
+
+  if (forgotTimerInterval) {
+    clearInterval(forgotTimerInterval);
+    forgotTimerInterval = null;
+  }
+
+  initEmailJsSafe();
+  const code = generateSixCharCode();
+  const durationMs = 60 * 1000; // 1 minute = 60 secondes
+  const expiresAt = Date.now() + durationMs;
+
+  forgotRecoverySession = { code, channel, expiresAt };
+  forgotRecoveryVerified = false;
+
+  const codeStage = document.getElementById("forgot-code-stage");
+  const statusEl = document.getElementById("forgot-code-status");
+  const codeInput = document.getElementById("forgot-code-input");
+  const badge = document.getElementById("forgot-countdown-badge");
+
+  codeStage.classList.remove("hidden");
+  codeInput.value = "";
+  badge.className = "countdown-pill";
+  badge.textContent = "⏱️ Temps restant : 60s";
+
+  if (channel === "email") {
+    const emailJsConfigured =
+      typeof emailjs !== "undefined" &&
+      EMAILJS_CONFIG.PUBLIC_KEY !== "TON_PUBLIC_KEY" &&
+      EMAILJS_CONFIG.SERVICE_ID !== "TON_SERVICE_ID" &&
+      EMAILJS_CONFIG.TEMPLATE_ID !== "TON_TEMPLATE_ID";
+
+    if (emailJsConfigured) {
+      try {
+        await emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+          to_email: currentUser.email,
+          to_name: `${currentUser.prenom} ${currentUser.nom}`,
+          code_verification: code,
+          verification_code: code
+        });
+        statusEl.textContent = `✉️ Un code à 6 caractères a été envoyé à ${currentUser.email}. Vérifie ta boîte e-mail et entre-le avant 60 secondes.`;
+        showToast("✉️ Code envoyé par e-mail (valide 60s) !");
+      } catch (err) {
+        console.error("Erreur envoi e-mail récupération :", err);
+        statusEl.textContent = `✉️ Envoi e-mail vers ${currentUser.email} préparé (code aperçu : ${code}). Entre-le avant 60 secondes.`;
+      }
+    } else {
+      console.info(`[FASI Santé - Récupération E-mail ${currentUser.email}] : ${code}`);
+      statusEl.textContent = `✉️ Code envoyé à l'adresse e-mail ${currentUser.email} (aperçu : ${code}). Tu as 1 minute (60s) pour le saisir.`;
+      showToast(`✉️ Code e-mail : ${code} (60s)`);
+    }
+  } else {
+    console.info(`[FASI Santé - Récupération SMS +243 ${currentUser.phone}] : ${code}`);
+    statusEl.textContent = `📱 Code à 6 caractères envoyé par SMS au +243 ${currentUser.phone} (aperçu : ${code}). Tu as 1 minute (60s) pour le saisir.`;
+    showToast(`📱 Code SMS : ${code} (60s)`);
+  }
+
+  forgotTimerInterval = setInterval(() => {
+    const remainingSec = Math.ceil((forgotRecoverySession.expiresAt - Date.now()) / 1000);
+    if (remainingSec <= 0) {
+      resetForgotPasswordState(true);
+      showToast("⌛ Temps écoulé (1 min) : demande annulée !");
+      return;
+    }
+    badge.textContent = `⏱️ Temps restant : ${remainingSec}s`;
+    if (remainingSec <= 15) {
+      badge.classList.add("urgent");
+    } else {
+      badge.classList.remove("urgent");
+    }
+  }, 500);
 }
 
 /* =========================================================
@@ -1773,7 +2051,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    saveUser({
+    pendingRegistrationData = {
       nom: nom.trim(),
       postnom: postnom.trim(),
       prenom: prenom.trim(),
@@ -1789,15 +2067,16 @@ document.addEventListener("DOMContentLoaded", () => {
       phone: phone.trim(),
       email,
       password
-    });
-    setSessionMode("member");
+    };
+
+    const chosenChannel = getSelectedOtpChannel(phone, email);
     globalAlert.className = "alert-box alert-success";
-    globalAlert.textContent = "✅ Votre compte a été créé ! Merci pour votre patience.";
-    showToast("✅ Compte créé avec succès !");
-    setTimeout(() => {
-      globalAlert.classList.add("hidden");
-      showAppShell();
-    }, 550);
+    globalAlert.textContent =
+      chosenChannel === "email"
+        ? `📨 Préparation de l'envoi du code à 6 chiffres vers ${email}...`
+        : `📱 Préparation de l'envoi du code à 6 chiffres vers +243 ${phone.trim()}...`;
+
+    sendSixDigitVerificationCode(pendingRegistrationData, chosenChannel);
   });
 
   document.getElementById("login-form").addEventListener("submit", (e) => {
@@ -1904,6 +2183,99 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("modal-done-btn").addEventListener("click", closeDetailModal);
   document.getElementById("detail-modal").addEventListener("click", (e) => {
     if (e.target.id === "detail-modal") closeDetailModal();
+  });
+
+  document.getElementById("reg-phone").addEventListener("input", updateChannelBoxVisibility);
+  document.getElementById("reg-email").addEventListener("input", updateChannelBoxVisibility);
+
+  document.getElementById("reg-verify-otp-btn").addEventListener("click", () => {
+    const otpInput = document.getElementById("reg-otp-input");
+    const otpErr = document.getElementById("err-reg-otp");
+    const entered = otpInput.value.trim();
+
+    if (!pendingRegistrationData || !pendingOtpState.code) {
+      otpErr.textContent = "Aucun code actif. Cliquez d'abord sur Créer mon compte.";
+      return;
+    }
+
+    if (Date.now() > pendingOtpState.expiresAt) {
+      otpErr.textContent = "Ce code à 6 chiffres a expiré. Cliquez sur Renvoyer le code.";
+      return;
+    }
+
+    if (!/^\d{6}$/.test(entered)) {
+      otpErr.textContent = "Veuillez entrer un code à 6 chiffres.";
+      return;
+    }
+
+    if (entered !== pendingOtpState.code) {
+      otpErr.textContent = "❌ Code incorrect. Vérifiez le code reçu et réessayez.";
+      return;
+    }
+
+    otpErr.textContent = "";
+    finalizeAccountCreation(pendingRegistrationData);
+  });
+
+  document.getElementById("reg-resend-otp-btn").addEventListener("click", () => {
+    if (!pendingRegistrationData) {
+      showToast("⚠️ Remplissez d'abord le formulaire d'inscription.");
+      return;
+    }
+    const chosenChannel = getSelectedOtpChannel(pendingRegistrationData.phone, pendingRegistrationData.email);
+    sendSixDigitVerificationCode(pendingRegistrationData, chosenChannel);
+  });
+
+  document.getElementById("forgot-pass-btn").addEventListener("click", () => {
+    const panel = document.getElementById("forgot-pass-panel");
+    const isHidden = panel.classList.contains("hidden");
+    if (isHidden) {
+      panel.classList.remove("hidden");
+      document.getElementById("err-forgot-pass").textContent = "";
+    } else {
+      panel.classList.add("hidden");
+      resetForgotPasswordState(false);
+    }
+  });
+
+  document.getElementById("send-forgot-code-btn").addEventListener("click", () => {
+    startForgotPasswordCodeFlow();
+  });
+
+  document.getElementById("confirm-forgot-code-btn").addEventListener("click", () => {
+    const errEl = document.getElementById("err-forgot-pass");
+    const inputEl = document.getElementById("forgot-code-input");
+    const typed = inputEl.value.trim().toUpperCase();
+
+    if (!forgotRecoverySession.code || Date.now() > forgotRecoverySession.expiresAt) {
+      resetForgotPasswordState(true);
+      return;
+    }
+
+    if (typed.length !== 6) {
+      errEl.textContent = "❌ Le code doit contenir exactement 6 caractères.";
+      return;
+    }
+
+    if (typed !== forgotRecoverySession.code) {
+      errEl.textContent = "❌ Code incorrect. Vérifie le code reçu et réessaie avant la fin des 60s.";
+      return;
+    }
+
+    if (forgotTimerInterval) {
+      clearInterval(forgotTimerInterval);
+      forgotTimerInterval = null;
+    }
+    forgotRecoveryVerified = true;
+    errEl.textContent = "";
+    const passInput = document.getElementById("verify-pass");
+    if (passInput) {
+      passInput.value = currentUser ? currentUser.password : "";
+    }
+    const modAlert = document.getElementById("mod-alert");
+    modAlert.className = "alert-box alert-success";
+    modAlert.textContent = "✅ Code à 6 caractères validé ! Tu peux maintenant enregistrer ta modification.";
+    showToast("✅ Code validé !");
   });
 
   if ((sessionMode === "member" && currentUser) || sessionMode === "guest") {

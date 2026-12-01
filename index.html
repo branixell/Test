@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FASI Santé Kinshasa — Portail Médical & Bien-être</title>
-  <p class="sous-titre">PAR kasele ( Branixell ) et Vladimir ( MK )</p>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
   <div class="bg-orb bg-orb-1"></div>
@@ -20,6 +20,7 @@
       <div class="brand-header">
         <div class="brand-badge">🩺 FASI SANTÉ • KINSHASA</div>
         <h1>Bienvenue dans l'Application Médicale</h1>
+        <p class="author-credit-banner">✨ PAR <span class="author-kasele">kasele ( Branixell )</span> et <span class="author-vladimir">Vladimir ( MK )</span> 🚀</p>
         <p>Explore les maladies courantes, médicaments, conseils santé et hôpitaux de Kinshasa — ou connecte-toi pour gérer ton profil complet 🏥✨.</p>
       </div>
 
@@ -138,10 +139,44 @@
           </div>
         </div>
 
+        <!-- Choix du canal si Téléphone + E-mail sont tous deux renseignés -->
+        <div id="reg-channel-box" class="otp-channel-box hidden">
+          <div class="otp-channel-title">📨 Tu as renseigné ton numéro de téléphone et ton e-mail : où veux-tu recevoir le code à 6 chiffres ?</div>
+          <div class="otp-channel-choices">
+            <label class="otp-radio-label">
+              <input type="radio" name="reg-otp-channel" value="email" checked />
+              <span>✉️ Envoyer le code par E-mail uniquement</span>
+            </label>
+            <label class="otp-radio-label">
+              <input type="radio" name="reg-otp-channel" value="sms" />
+              <span>📱 Envoyer le code par SMS (numéro de téléphone uniquement)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Étape de confirmation du code à 6 chiffres -->
+        <div id="reg-otp-step" class="otp-verification-panel hidden">
+          <div class="form-section-title" style="margin-top: 0;">🔐 Confirmation par code à 6 chiffres</div>
+          <p id="reg-otp-info" class="muted-text" style="margin-bottom: 10px;"></p>
+          <div class="otp-code-row">
+            <input
+              type="text"
+              id="reg-otp-input"
+              class="otp-code-input"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="000000"
+            />
+            <button type="button" id="reg-verify-otp-btn" class="btn btn-primary btn-sm">✅ Vérifier le code</button>
+            <button type="button" id="reg-resend-otp-btn" class="btn btn-ghost btn-sm">🔄 Renvoyer le code</button>
+          </div>
+          <span class="field-error" id="err-reg-otp"></span>
+        </div>
+
         <div id="register-global-alert" class="alert-box hidden"></div>
 
         <div class="auth-actions">
-          <button type="submit" class="btn btn-primary">✅ Créer mon compte</button>
+          <button type="submit" id="reg-submit-btn" class="btn btn-primary">✅ Créer mon compte</button>
           <button type="button" id="quick-guest-btn" class="btn btn-ghost">🕶️ Continuer en mode invité</button>
         </div>
       </form>
@@ -314,7 +349,10 @@
                 <h4 id="mod-form-title" class="mod-title"></h4>
 
                 <div class="verify-box">
-                  <div class="verify-label">🛡️ Étape 1 : Vérification d'identité</div>
+                  <div class="verify-header-row">
+                    <div class="verify-label">🛡️ Étape 1 : Vérification d'identité</div>
+                    <button type="button" id="forgot-pass-btn" class="btn-forgot-link">🔑 Mot de passe oublié ?</button>
+                  </div>
                   <div class="form-grid-3">
                     <div class="field-group">
                       <label for="verify-email">E-mail enregistré</label>
@@ -328,6 +366,45 @@
                       <label for="verify-pass">Mot de passe actuel *</label>
                       <input type="password" id="verify-pass" placeholder="Mot de passe" required />
                     </div>
+                  </div>
+
+                  <!-- Panneau Mot de passe oublié : Choix canal + Code 6 caractères + Compte à rebours 60s -->
+                  <div id="forgot-pass-panel" class="forgot-pass-box hidden">
+                    <div class="forgot-pass-title">🔐 Récupération du mot de passe par code à 6 caractères (60 secondes)</div>
+                    <p class="muted-text" style="margin-bottom: 10px;">
+                      Choisis où recevoir ton code à 6 caractères (chiffres &amp; lettres), puis saisis-le en moins de <strong>1 minute (60s)</strong>. Passé ce délai, la demande est annulée.
+                    </p>
+
+                    <div class="otp-channel-choices" style="margin-bottom: 12px;">
+                      <label class="otp-radio-label">
+                        <input type="radio" name="forgot-otp-channel" value="email" checked />
+                        <span>✉️ Envoyer par E-mail</span>
+                      </label>
+                      <label class="otp-radio-label">
+                        <input type="radio" name="forgot-otp-channel" value="sms" />
+                        <span>📱 Envoyer par SMS</span>
+                      </label>
+                    </div>
+
+                    <div class="auth-actions" style="margin-top: 8px; margin-bottom: 10px;">
+                      <button type="button" id="send-forgot-code-btn" class="btn btn-primary btn-sm">📨 Envoyer le code (60s)</button>
+                    </div>
+
+                    <div id="forgot-code-stage" class="hidden">
+                      <div class="countdown-pill" id="forgot-countdown-badge">⏱️ Temps restant : 60s</div>
+                      <p id="forgot-code-status" class="muted-text" style="margin-top: 8px; margin-bottom: 10px;"></p>
+                      <div class="otp-code-row">
+                        <input
+                          type="text"
+                          id="forgot-code-input"
+                          class="otp-code-input"
+                          maxlength="6"
+                          placeholder="A1B2C3"
+                        />
+                        <button type="button" id="confirm-forgot-code-btn" class="btn btn-primary btn-sm">✅ Valider le code</button>
+                      </div>
+                    </div>
+                    <span class="field-error" id="err-forgot-pass"></span>
                   </div>
                 </div>
 
